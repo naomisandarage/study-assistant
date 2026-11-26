@@ -1,0 +1,8 @@
+pymupdf
+psycopg2-binary
+pgvector
+sentence-transformers
+anthropic
+fastapi
+uvicorn[standard]
+python-multipart

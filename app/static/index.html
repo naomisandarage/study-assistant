@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study Assistant</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+  section { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  input[type=text] { width: 70%; padding: .4rem; }
+  button { padding: .4rem .8rem; }
+  #answer { white-space: pre-wrap; margin-top: 1rem; }
+  .src { font-size: .85rem; color: #555; margin-top: .5rem; }
+</style>
+</head>
+<body>
+<h1>Study Assistant</h1>
+
+<section>
+  <h2>1. Upload a PDF</h2>
+  <input type="text" id="title" placeholder="Title (e.g. Lecture 1)">
+  <input type="file" id="file" accept=".pdf">
+  <button onclick="upload()">Upload</button>
+  <div id="upload-status"></div>
+</section>
+
+<section>
+  <h2>2. Ask a question</h2>
+  <input type="text" id="question" placeholder="What is...?">
+  <button onclick="ask()">Ask</button>
+  <div id="answer"></div>
+  <div id="sources"></div>
+</section>
+
+<script>
+async function upload() {
+  const status = document.getElementById("upload-status");
+  const f = document.getElementById("file").files[0];
+  const title = document.getElementById("title").value || (f && f.name);
+  if (!f) { status.textContent = "Choose a PDF first."; return; }
+  const form = new FormData();
+  form.append("title", title);
+  form.append("file", f);
+  status.textContent = "Processing (this can take a minute)...";
+  const r = await fetch("/documents", { method: "POST", body: form });
+  const data = await r.json();
+  status.textContent = r.ok ? `Done: ${data.chunks} chunks stored.` : `Error: ${data.detail}`;
+}
+
+async function ask() {
+  const q = document.getElementById("question").value;
+  const ans = document.getElementById("answer");
+  const src = document.getElementById("sources");
+  ans.textContent = "Thinking...";
+  src.textContent = "";
+  const r = await fetch("/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question: q })
+  });
+  const data = await r.json();
+  if (!r.ok) { ans.textContent = "Error: " + data.detail; return; }
+  ans.textContent = data.answer;
+  data.sources.forEach(s => {
+    const d = document.createElement("div");
+    d.className = "src";
+    const pages = s.page_start === s.page_end ? `p. ${s.page_start}` : `pp. ${s.page_start}-${s.page_end}`;
+    d.textContent = `[${pages}] ${s.snippet}...`;
+    src.appendChild(d);
+  });
+}
+</script>
+</body>
+</html>
