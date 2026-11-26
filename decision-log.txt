@@ -1,3 +1,0 @@
-- Raw PDF extraction included a TOC with dot leaders; I cleaned it before chunking.
-- I saw vector search return confident-looking nonsense for an out-of-scope question, which is why I added grounding.
-- The model refused 'What is a functional requirement?'. I checked the PDF and it only mentions nonfunctional requirements, so the refusal was correct. Possible improvement: a prompt that says 'the document mentions X but doesn't define Y' instead of a flat refusal.

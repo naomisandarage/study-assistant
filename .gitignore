@@ -2,4 +2,4 @@
 __pycache__/
 *.pdf
 .env
-.idea/
+.idea/decision-log.txt
